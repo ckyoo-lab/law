@@ -1,0 +1,28 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}관리자 로그인 | 쓰리웨이{% endblock %}
+{% block content %}
+
+<section class="section admin-auth-section">
+  <div class="wrap admin-auth-wrap">
+    <div class="admin-card">
+      <div class="admin-card-head">
+        <img class="brand-mark-img brand-mark-img-lg" src="{{ url_for('static', filename='img/threeway-logo-mark.png') }}" alt="쓰리웨이 로고">
+        <h1>관리자 로그인</h1>
+        <p class="section-sub">쓰리웨이 AI 진단 도구 관리자 페이지</p>
+      </div>
+      <form method="post" class="admin-form">
+        <label class="admin-field">
+          <span>아이디</span>
+          <input type="text" name="username" required autofocus autocomplete="username">
+        </label>
+        <label class="admin-field">
+          <span>비밀번호</span>
+          <input type="password" name="password" required autocomplete="current-password">
+        </label>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">로그인</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

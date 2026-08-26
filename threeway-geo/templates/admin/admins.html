@@ -1,0 +1,64 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}관리자 관리 | 쓰리웨이{% endblock %}
+{% block content %}
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head admin-section-head">
+      <span class="eyebrow">관리자</span>
+      <h2>관리자 계정 관리</h2>
+      <p class="section-sub">총 {{ admins | length }}명</p>
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>아이디</th>
+            <th>추가한 사람</th>
+            <th>추가 일시</th>
+            <th>비밀번호 재설정</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in admins %}
+          <tr>
+            <td>{{ a.id }}</td>
+            <td><strong>{{ a.username }}</strong></td>
+            <td>{{ a.created_by or '-' }}</td>
+            <td class="admin-nowrap">{{ a.created_at[:16] }}</td>
+            <td>
+              <form method="post" action="{{ url_for('admin_reset_password', admin_id=a.id) }}"
+                    class="admin-inline-form"
+                    onsubmit="return confirm('{{ a.username }}님의 비밀번호를 재설정할까요?');">
+                <input type="password" name="new_password" placeholder="새 비밀번호 (4자 이상)" required minlength="4">
+                <button type="submit" class="btn btn-outline btn-sm">재설정</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="admin-card admin-card-narrow">
+      <div class="admin-card-head">
+        <h1 class="admin-card-title">관리자 추가</h1>
+      </div>
+      <form method="post" class="admin-form">
+        <label class="admin-field">
+          <span>아이디</span>
+          <input type="text" name="username" required>
+        </label>
+        <label class="admin-field">
+          <span>비밀번호</span>
+          <input type="password" name="password" required minlength="4">
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">관리자 추가</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

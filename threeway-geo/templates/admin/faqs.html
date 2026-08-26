@@ -1,0 +1,70 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}FAQ 관리 | 관리자 | 쓰리웨이{% endblock %}
+{% block content %}
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head admin-section-head">
+      <span class="eyebrow">FAQ</span>
+      <h2>자주 묻는 질문 관리</h2>
+      <p class="section-sub">총 {{ faqs | length }}개 · 여기서 추가/수정/삭제하면 홈페이지 FAQ에 바로 반영됩니다.</p>
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>순서</th>
+            <th>질문</th>
+            <th>답변</th>
+            <th>관리</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in faqs %}
+          <tr>
+            <td class="admin-nowrap">
+              <form method="post" action="{{ url_for('admin_faq_move', faq_id=f.id, direction='up') }}" class="admin-inline-form" style="display:inline;">
+                <button type="submit" class="btn btn-outline btn-sm" title="위로" {% if loop.first %}disabled{% endif %}>▲</button>
+              </form>
+              <form method="post" action="{{ url_for('admin_faq_move', faq_id=f.id, direction='down') }}" class="admin-inline-form" style="display:inline;">
+                <button type="submit" class="btn btn-outline btn-sm" title="아래로" {% if loop.last %}disabled{% endif %}>▼</button>
+              </form>
+            </td>
+            <td><strong>{{ f.question }}</strong></td>
+            <td>{{ f.answer[:60] }}{% if f.answer|length > 60 %}…{% endif %}</td>
+            <td class="admin-nowrap">
+              <a href="{{ url_for('admin_faq_edit', faq_id=f.id) }}" class="btn btn-outline btn-sm">수정</a>
+              <form method="post" action="{{ url_for('admin_faq_delete', faq_id=f.id) }}" class="admin-inline-form" style="display:inline;"
+                    onsubmit="return confirm('이 FAQ를 삭제할까요?');">
+                <button type="submit" class="btn btn-outline btn-sm">삭제</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4">등록된 FAQ가 없습니다.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="admin-card admin-card-narrow">
+      <div class="admin-card-head">
+        <h1 class="admin-card-title">FAQ 추가</h1>
+      </div>
+      <form method="post" class="admin-form">
+        <label class="admin-field">
+          <span>질문</span>
+          <input type="text" name="question" required>
+        </label>
+        <label class="admin-field">
+          <span>답변</span>
+          <textarea name="answer" rows="4" required style="border:1px solid var(--card-border); border-radius:8px; padding:11px 12px; font-size:14px; font-family:inherit; color:var(--text); resize:vertical;"></textarea>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">FAQ 추가</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

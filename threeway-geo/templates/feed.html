@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}전체 진단 목록 | 쓰리웨이{% endblock %}
+{% block content %}
+
+<section class="section">
+  <div class="wrap">
+    <a href="{{ url_for('index') }}" class="back-link">← 메인으로</a>
+    <div class="section-head">
+      <span class="eyebrow">전체 진단 목록</span>
+      <h2>지금까지 진단한 모든 사이트</h2>
+      <p class="section-sub">총 {{ feed | length }}건</p>
+    </div>
+
+    {% if feed %}
+    <div class="feed-grid">
+      {% for item in feed %}
+      <a class="feed-card" href="{{ url_for('result', diag_id=item.id) }}">
+        <div class="feed-thumb thumb-{{ loop.index0 % 4 }}">
+          <span class="feed-grade-chip grade-{{ item.grade }}">{{ item.grade }}</span>
+        </div>
+        <div class="feed-card-body">
+          <div class="feed-title">{{ item.page_title or item.hostname }}</div>
+          <div class="feed-host">{{ item.hostname }}</div>
+          <div class="feed-scores">
+            <span>GEO <strong>{{ item.geo_score }}</strong></span>
+            <span>SEO <strong>{{ item.seo_score }}</strong></span>
+            <span>AEO <strong>{{ item.aeo_score }}</strong></span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-feed">아직 진단 이력이 없습니다.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

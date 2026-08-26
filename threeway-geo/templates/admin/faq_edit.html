@@ -1,0 +1,27 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}FAQ 수정 | 관리자 | 쓰리웨이{% endblock %}
+{% block content %}
+
+<section class="section admin-auth-section">
+  <div class="wrap admin-auth-wrap">
+    <div class="admin-card">
+      <div class="admin-card-head">
+        <h1 class="admin-card-title">FAQ 수정</h1>
+      </div>
+      <form method="post" class="admin-form">
+        <label class="admin-field">
+          <span>질문</span>
+          <input type="text" name="question" value="{{ faq.question }}" required>
+        </label>
+        <label class="admin-field">
+          <span>답변</span>
+          <textarea name="answer" rows="6" required style="border:1px solid var(--card-border); border-radius:8px; padding:11px 12px; font-size:14px; font-family:inherit; color:var(--text); resize:vertical;">{{ faq.answer }}</textarea>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">저장</button>
+        <a href="{{ url_for('admin_faqs') }}" class="btn btn-outline btn-block">취소하고 목록으로</a>
+      </form>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

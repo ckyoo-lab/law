@@ -1,0 +1,74 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}진단 목록 | 관리자 | 쓰리웨이{% endblock %}
+{% block content %}
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head admin-section-head">
+      <span class="eyebrow">관리자</span>
+      <h2>진단 이력</h2>
+      <p class="section-sub">총 {{ total }}건</p>
+    </div>
+
+    {% if diagnoses %}
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>사이트</th>
+            <th>회사명 / 이메일</th>
+            <th>GEO</th>
+            <th>SEO</th>
+            <th>AEO</th>
+            <th>종합</th>
+            <th>등급</th>
+            <th>진단 일시</th>
+            <th>보고서</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in diagnoses %}
+          <tr>
+            <td>{{ d.id }}</td>
+            <td>
+              <a href="{{ url_for('result', diag_id=d.id) }}" target="_blank" class="admin-site-link">
+                {{ d.page_title or d.hostname }}
+              </a>
+              <div class="admin-host">{{ d.hostname }}</div>
+            </td>
+            <td>
+              {{ d.company_name or '-' }}
+              {% if d.email %}<div class="admin-host">{{ d.email }}</div>{% endif %}
+            </td>
+            <td>{{ d.geo_score }}</td>
+            <td>{{ d.seo_score }}</td>
+            <td>{{ d.aeo_score }}</td>
+            <td><strong>{{ d.overall_score }}</strong></td>
+            <td><span class="grade grade-{{ d.grade }}">{{ d.grade }}</span></td>
+            <td class="admin-nowrap">{{ d.created_at[:16] }}</td>
+            <td>
+              <a href="{{ url_for('admin_report_download', diag_id=d.id) }}" class="btn btn-outline btn-sm">워드 다운로드</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if total_pages > 1 %}
+    <div class="admin-pagination">
+      {% for p in range(1, total_pages + 1) %}
+        <a href="{{ url_for('admin_dashboard', page=p) }}"
+           class="admin-page-link {{ 'active' if p == page else '' }}">{{ p }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <p class="empty-feed">아직 진단 이력이 없습니다.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

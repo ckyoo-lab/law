@@ -1,0 +1,14 @@
+services:
+  threeway-geo:
+    build: .
+    container_name: threeway-geo
+    restart: unless-stopped
+    ports:
+      # 왼쪽 8765는 "나스 안에서만" 쓰는 포트입니다. DSM 자체 관리화면이 5000번을
+      # 이미 쓰고 있어서 겹치지 않도록 일부러 다른 번호를 썼습니다.
+      # 오른쪽 5000은 컨테이너 안쪽 값이라 그대로 두세요.
+      - "8765:5000"
+    environment:
+      - DB_PATH=/app/data/threeway_geo.db
+    volumes:
+      - ./data:/app/data

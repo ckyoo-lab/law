@@ -1,0 +1,17 @@
+services:
+  threeway-geo:
+    build: .
+    container_name: threeway-geo
+    restart: unless-stopped
+    ports:
+      # 왼쪽 8765는 이 서버(Plesk) 안에서 쓰는 포트입니다. 8443(Plesk 관리화면),
+      # 8500(threeway-ai-concierge)과 겹치지 않도록 일부러 다른 번호를 썼습니다.
+      # 오른쪽 5000은 컨테이너 안쪽 값이라 그대로 두세요.
+      - "8765:5000"
+    environment:
+      - DB_PATH=/app/data/threeway_geo.db
+      # 세션 보안용 값입니다. 외부에 공개하는 서버라 기본값 대신 아래처럼
+      # 무작위 문자열로 바꿔서 넣었습니다. (이 값 자체를 외부에 알릴 필요는 없습니다.)
+      - SECRET_KEY=LvIA7bSMFSUtFQ4K5qHZsVoYmk91qmpyAn5FPFECnzY
+    volumes:
+      - ./data:/app/data

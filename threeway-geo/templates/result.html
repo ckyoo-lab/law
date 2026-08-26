@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+{% block title %}{{ r.hostname }} AI 노출 진단 결과 | 쓰리웨이{% endblock %}
+{% block content %}
+
+<section class="section result-hero">
+  <div class="wrap">
+    <a href="{{ url_for('index') }}" class="back-link">← 새 진단하기</a>
+    <div class="result-head">
+      <div>
+        <span class="eyebrow">진단 완료 · {{ r.created_at[:19].replace('T',' ') if r.created_at else '' }} · {{ r.elapsed_sec }}초 소요</span>
+        <h1>{{ r.page_title }}</h1>
+        <p class="result-url">{{ r.hostname }}</p>
+      </div>
+      <div class="grade-badge grade-{{ r.grade }}">
+        <span class="grade-letter">{{ r.grade }}</span>
+        <span class="grade-caption">종합 {{ r.overall_score }}점</span>
+      </div>
+    </div>
+
+    <div class="risk-banner risk-{{ r.grade }}">
+      {% if r.grade in ['C','D'] %}🚨{% else %}✅{% endif %}
+      {{ rep.brief.risk_text }}
+    </div>
+
+    <div class="score-grid">
+      <div class="score-card">
+        <div class="score-label">GEO · 생성형AI</div>
+        <div class="score-num">{{ r.geo_score }}</div>
+        <div class="bar"><div class="bar-fill geo" style="width: {{ r.geo_score }}%"></div></div>
+        <p>AI가 사이트를 읽고 학습할 수 있는가</p>
+      </div>
+      <div class="score-card">
+        <div class="score-label">SEO · 검색엔진</div>
+        <div class="score-num">{{ r.seo_score }}</div>
+        <div class="bar"><div class="bar-fill seo" style="width: {{ r.seo_score }}%"></div></div>
+        <p>검색엔진 기본기가 되어 있는가</p>
+      </div>
+      <div class="score-card">
+        <div class="score-label">AEO · 답변엔진</div>
+        <div class="score-num">{{ r.aeo_score }}</div>
+        <div class="bar"><div class="bar-fill aeo" style="width: {{ r.aeo_score }}%"></div></div>
+        <p>AI 답변에 바로 인용되기 좋은가</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section brief-section">
+  <div class="wrap">
+    <div class="brief-card">
+      <span class="eyebrow">EXECUTIVE BRIEF · 대표자용 요약</span>
+      <h2>{{ rep.brief.headline }}</h2>
+      <div class="brief-rows">
+        <div class="brief-row brief-good">
+          <strong>✔ 지금 잘하는 것</strong>
+          <p>가장 높은 축은 {{ rep.brief.strongest_label }} {{ rep.brief.strongest_score }}점입니다. 이 강점을 콘텐츠로 확장하면 AI 인용에서 유리합니다.</p>
+        </div>
+        <div class="brief-row brief-bad">
+          <strong>✘ 지금 새는 곳</strong>
+          <p>가장 낮은 축은 {{ rep.brief.weakest_label }} {{ rep.brief.weakest_score }}점 — {{ rep.brief.weakest_reasons }} 이(가) 원인입니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if r.ai_bots_blocked %}
+<section class="section alert-section">
+  <div class="wrap">
+    <div class="alert-box">
+      <strong>⚠ 다음 AI 크롤러가 차단되어 있습니다:</strong>
+      <p>{{ r.ai_bots_blocked | join(', ') }}</p>
+      <p class="alert-note">robots.txt에서 위 크롤러를 허용하지 않으면, 해당 AI는 이 사이트의 콘텐츠를 학습하거나 답변에 인용할 수 없습니다.</p>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">🎯 PRIORITY ACTIONS</span>
+      <h2>우선순위 개선 액션</h2>
+      <p class="section-sub">영향도가 큰 순서로 정렬했습니다. 위에서부터 처리하면 가장 빠르게 점수가 오릅니다.</p>
+    </div>
+    <div class="action-list">
+      {% for a in rep.priority_actions %}
+      <div class="action-card">
+        <div class="action-num">{{ a.rank }}</div>
+        <div class="action-body">
+          <div class="action-top">
+            <strong>{{ a.label }}</strong>
+            <span class="axis-tag axis-{{ a.axis }}">{{ a.axis }} +{{ a.lost_points }}점</span>
+          </div>
+          <p class="action-detected">감지값: {{ a.detected }}</p>
+          {% if a.why %}<p class="action-why">{{ a.why }}</p>{% endif %}
+          <div class="action-meta">
+            <span>영향 {{ a.impact }}</span>
+            <span>난이도 {{ a.difficulty }}</span>
+            <span>예상 소요 {{ a.time_estimate }}</span>
+          </div>
+          {% if a.source %}<p class="action-source">근거: {{ a.source }}</p>{% endif %}
+          {% if a.fix %}
+          <details class="action-fix">
+            <summary>개선 방법 보기</summary>
+            <pre>{{ a.fix }}</pre>
+          </details>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <p class="empty-feed">감점 항목이 없습니다. 모든 핵심 항목을 만족하고 있습니다.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if rep.priority_actions %}
+<section class="section projection-section">
+  <div class="wrap">
+    <div class="projection-card">
+      <span class="eyebrow">🚀 개선 후 예상 점수</span>
+      <div class="projection-row">
+        <div class="projection-box">
+          <span class="projection-label">현재</span>
+          <span class="projection-num">{{ rep.projection.before.overall }}</span>
+          <span class="grade-mini grade-{{ rep.projection.before.grade }}">{{ rep.projection.before.grade }}</span>
+        </div>
+        <div class="projection-arrow">+{{ rep.projection.delta }}점 →</div>
+        <div class="projection-box">
+          <span class="projection-label">우선 액션 {{ rep.projection.applied_count }}건 적용 후</span>
+          <span class="projection-num projection-num-after">{{ rep.projection.after.overall }}</span>
+          <span class="grade-mini grade-{{ rep.projection.after.grade }}">{{ rep.projection.after.grade }}</span>
+        </div>
+      </div>
+      <p class="projection-note">GEO {{ rep.projection.before.geo }}→{{ rep.projection.after.geo }} · SEO {{ rep.projection.before.seo }}→{{ rep.projection.after.seo }} · AEO {{ rep.projection.before.aeo }}→{{ rep.projection.after.aeo }}</p>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section detail-section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">📋 ITEM SCORES</span>
+      <h2>항목별 상세 점수표</h2>
+      <p class="section-sub">모든 배점 기준은 각 표의 "근거" 열에 표시된 공식 표준·가이드에 따라 산정했습니다.</p>
+    </div>
+    <div class="detail-grid">
+      {% for axis, items, score in [('GEO', r.geo_items, r.geo_score), ('SEO', r.seo_items, r.seo_score), ('AEO', r.aeo_items, r.aeo_score)] %}
+      <div class="detail-block">
+        <h3>{{ axis }} 항목별 점수 <span class="detail-score">{{ score }}점</span></h3>
+        <table class="item-table">
+          <thead><tr><th>항목</th><th>감지된 값</th><th>점수</th><th>근거</th></tr></thead>
+          <tbody>
+          {% for it in items %}
+            <tr class="item-row item-{{ it.status }}">
+              <td>{{ it.label }}</td>
+              <td class="item-detected">{{ it.detected }}</td>
+              <td class="item-points">{{ it.points }}/{{ it.max }}</td>
+              <td class="item-source">{{ it.source }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">🧪 AI 엔진별 노출 조건 (추정)</span>
+      <h2>AI 엔진별 예상 반응</h2>
+      <p class="section-sub">아래는 실제 AI 응답이 아니라, 진단 점수와 크롤러 허용 여부로 "인용될 수 있는 조건을 갖췄는지" 추정한 예시입니다.</p>
+    </div>
+    <div class="mock-grid">
+      {% for m in rep.ai_mock %}
+      <div class="mock-card">
+        <div class="mock-top">
+          <strong>{{ m.engine }}</strong>
+          <span class="mock-mode">{{ m.mode }}</span>
+        </div>
+        <span class="mock-status">{{ m.status }}</span>
+        <p class="mock-reply">"{{ m.reply }}"</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">🤖 AI 검색 허용 (AI봇)</span>
+      <h2>크롤러별 접근 허용 현황</h2>
+    </div>
+    <div class="bot-table-wrap">
+      <table class="item-table">
+        <thead><tr><th>봇 이름</th><th>회사</th><th>설명</th><th>상태</th></tr></thead>
+        <tbody>
+        {% for bot_name, info in r.bot_info.items() %}
+          <tr class="item-row item-{{ 'fail' if bot_name in r.ai_bots_blocked else 'pass' }}">
+            <td>{{ bot_name }}{% if info.counts %} <span class="bot-core">점수반영</span>{% endif %}</td>
+            <td>{{ info.vendor }}</td>
+            <td>{{ info.desc }}</td>
+            <td>{{ '차단됨' if bot_name in r.ai_bots_blocked else '허용' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="two-col">
+      <div class="info-card">
+        <h3>📐 구조화 데이터 (스키마 마크업)</h3>
+        {% if r.schema_types %}
+        <p class="info-lead">발견됨: {{ r.schema_types | join(', ') }}</p>
+        {% else %}
+        <p class="info-lead">구조화 데이터(JSON-LD)가 발견되지 않았습니다.</p>
+        {% endif %}
+        <p style="color:var(--text-dim); font-size:13px; margin-bottom:8px;">권장 스키마</p>
+        <ul>
+          {% for s in ['Organization','WebSite','WebPage','Article','FAQPage','LocalBusiness','BreadcrumbList'] %}
+          <li>{{ '✓' if s in r.schema_types else '✗' }} {{ s }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3>🏷 기업소개·소셜 요약 메시지</h3>
+        <ul>
+          <li>{{ '✓' if r.page_title else '✗' }} Title — {{ r.page_title }}</li>
+          <li>{{ '✓' if r.meta_description else '✗' }} Meta Description — {{ r.meta_description or '없음' }}</li>
+          <li>{{ '✓' if r.has_canonical else '✗' }} Canonical URL</li>
+          <li>{{ '✓' if r.charset else '✗' }} Charset — {{ r.charset or '미상' }}</li>
+          <li>{{ '✓' if r.has_og_title else '✗' }} og:title</li>
+          <li>{{ '✓' if r.has_og_desc else '✗' }} og:description</li>
+          <li>{{ '✓' if r.has_og_image else '✗' }} og:image</li>
+          <li>{{ '✓' if r.llms_txt_exists else '✗' }} llms.txt</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if rep.benchmark %}
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">📈 업계 평균 대비 벤치마크</span>
+      <h2>지금까지 진단한 {{ rep.benchmark.n }}개 사이트 평균과 비교</h2>
+    </div>
+    <div class="bench-grid">
+      {% for label, mine, avg in [('GEO', r.geo_score, rep.benchmark.geo), ('SEO', r.seo_score, rep.benchmark.seo), ('AEO', r.aeo_score, rep.benchmark.aeo)] %}
+      <div class="bench-card">
+        <div class="bench-label">{{ label }}</div>
+        <div class="bench-bar-wrap">
+          <div class="bench-bar-track">
+            <div class="bench-bar-fill" style="width: {{ mine }}%"></div>
+            <div class="bench-avg-marker" style="left: {{ avg }}%"></div>
+          </div>
+        </div>
+        <div class="bench-nums">
+          <span>내 점수 {{ mine }}</span>
+          <span class="bench-diff {{ 'bench-up' if mine >= avg else 'bench-down' }}">평균 {{ avg }} ({{ '+' if mine >= avg else '' }}{{ mine - avg }})</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section compare-section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">🏆 경쟁사 비교</span>
+      <h2>경쟁사 도메인과 나란히 비교하기</h2>
+      <p class="section-sub">비교할 경쟁사 도메인을 입력하면 동일한 기준으로 진단해 우리 점수와 나란히 비교합니다. (최대 2곳)</p>
+    </div>
+    <form class="compare-form" action="{{ url_for('compare', diag_id=r.id) }}" method="post">
+      <input type="text" name="competitor1" placeholder="경쟁사 도메인 1 (예: competitor.com)">
+      <input type="text" name="competitor2" placeholder="경쟁사 도메인 2 (선택)">
+      <button type="submit" class="btn btn-outline">경쟁사 비교하기</button>
+    </form>
+
+    {% if competitors %}
+    <table class="item-table compare-table">
+      <thead><tr><th>사이트</th><th>GEO</th><th>SEO</th><th>AEO</th><th>종합</th><th>등급</th></tr></thead>
+      <tbody>
+        <tr class="compare-mine">
+          <td>{{ r.hostname }} (나)</td>
+          <td>{{ r.geo_score }}</td><td>{{ r.seo_score }}</td><td>{{ r.aeo_score }}</td>
+          <td>{{ r.overall_score }}</td><td><span class="grade grade-{{ r.grade }}">{{ r.grade }}</span></td>
+        </tr>
+        {% for c in competitors %}
+        <tr>
+          <td>{{ c.hostname }}</td>
+          <td>{{ c.geo_score }}</td><td>{{ c.seo_score }}</td><td>{{ c.aeo_score }}</td>
+          <td>{{ c.overall_score }}</td><td><span class="grade grade-{{ c.grade }}">{{ c.grade }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">📅 30일 실행 플랜</span>
+      <h2>무엇을 언제 할 것인가</h2>
+      <p class="section-sub">진단에서 나온 결핍을 4주 안에 메우는 구체 로드맵입니다.</p>
+    </div>
+    <div class="plan-timeline">
+      {% for step in rep.plan_30day %}
+      <div class="plan-step">
+        <div class="plan-week">{{ step.week }}주차</div>
+        <div class="plan-body">
+          <span class="plan-phase">{{ step.phase }}</span>
+          <strong>{{ step.task }}</strong>
+          <p>{{ step.detail }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section cta-section">
+  <div class="wrap cta-inner">
+    <h2>진단은 무엇이 문제인지까지입니다.</h2>
+    <p>항목별로 실제 수정 코드와 문구가 필요하다면, 쓰리웨이가 직접 도와드립니다.<br>개발자가 없어도 무엇을 어디에 넣을지 바로 알 수 있게 정리해드립니다.</p>
+    <div class="cta-btn-row">
+      <a href="mailto:ckyoo@web2002.co.kr?subject=AI%20노출%20개선%20문의%20({{ r.hostname }})" class="btn btn-primary btn-lg">개선 상담 문의하기 →</a>
+      <button type="button" class="btn btn-outline btn-lg" onclick="navigator.clipboard.writeText(window.location.href).then(()=>alert('결과 링크가 복사되었습니다.'))">🔗 공유 링크 복사</button>
+      <a href="{{ url_for('index') }}" class="btn btn-outline btn-lg">다시 진단</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

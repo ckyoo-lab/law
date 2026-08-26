@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <span class="eyebrow">GEO · 생성형 AI 검색 최적화 진단</span>
+      <h1>
+        오늘도 고객은 <span class="grad">AI</span>에게서 답을 찾습니다.<br>
+        <span class="hl">고객님의 회사가 그 답에 오르도록</span><br>
+        쓰리웨이가 만들어드립니다.
+      </h1>
+      <p class="hero-sub">
+        그 답변에 경쟁사는 있는데 고객님의 회사가 없다면,<br>
+        고객님의 고객은 고객님의 회사가 존재하는지 조차 알지 못합니다.<br>
+        홈페이지 주소만 넣으면 지금 내 고객님의 회사가 AI에 어떻게 보이는지<br>
+        확인하고 대안까지 알려드립니다.
+      </p>
+      <div class="hero-checks">
+        <span class="hero-check">신용카드 등록 없이 무료</span>
+        <span class="hero-check">GEO·AEO·SEO 통합 진단</span>
+        <span class="hero-check">결과는 저장되어 다시 확인 가능</span>
+      </div>
+      <p class="hero-count">지금까지 {{ stats.total }}건, {{ stats.sites }}개 사이트 진단 완료</p>
+    </div>
+
+    <form id="cta" class="diagnose-form" action="{{ url_for('diagnose') }}" method="post">
+      <p class="diagnose-form-title">🔍 무료 AI 노출 진단</p>
+      <p class="diagnose-form-sub">홈페이지 주소만 넣으면 30초 안에 진단이 시작됩니다.</p>
+      <div class="url-field">
+        <span class="url-prefix">https://</span>
+        <input type="text" name="url" placeholder="yoursite.com (필수)" required autocomplete="off">
+      </div>
+      <div class="field-row">
+        <input type="text" name="company_name" placeholder="회사명 (필수)" required autocomplete="organization">
+        <input type="email" name="email" placeholder="이메일 주소 (필수)" required autocomplete="email">
+      </div>
+      <p class="field-note">진단 결과를 메일로 안내드리며, 광고 발송에 사용하지 않습니다.</p>
+      <button type="submit" class="btn btn-primary btn-lg btn-block">AI 노출 가능성 무료 진단</button>
+      <p class="field-note" style="text-align:center;">분석에 5~15초 소요됩니다 · 결과는 저장되어 다시 확인할 수 있습니다</p>
+    </form>
+  </div>
+</section>
+
+<section class="trust-stats">
+  <div class="wrap trust-stats-inner">
+    <span class="trust-stats-eyebrow">THREEWAY TRACK RECORD</span>
+    <h2 class="trust-stats-title">숫자로 증명해온 20년</h2>
+    <div class="trust-stats-grid">
+      <div class="trust-stat"><strong>4,761</strong><span>계약고객</span></div>
+      <div class="trust-stat"><strong>47,785</strong><span>유지관리 처리</span></div>
+      <div class="trust-stat"><strong>46</strong><span>어워드 수상</span></div>
+      <div class="trust-stat"><strong>37</strong><span>R&amp;D 실적</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section feed-section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">LIVE DIAGNOSIS FEED</span>
+      <h2>실시간 AI 노출 진단 현황</h2>
+      <p class="section-sub">누적 진단 {{ stats.total }}회 · 사이트 {{ stats.sites }}개</p>
+    </div>
+
+    {% if feed %}
+    <div class="feed-grid">
+      {% for item in feed %}
+      <div class="feed-card feed-card-static">
+        <div class="feed-thumb thumb-{{ loop.index0 % 4 }}">
+          <span class="feed-grade-chip grade-{{ item.grade }}">{{ item.grade }}</span>
+        </div>
+        <div class="feed-card-body">
+          <div class="feed-title">{{ item.page_title or item.hostname }}</div>
+          <div class="feed-host">{{ item.hostname }}</div>
+          <div class="feed-scores">
+            <span>GEO <strong>{{ item.geo_score }}</strong></span>
+            <span>SEO <strong>{{ item.seo_score }}</strong></span>
+            <span>AEO <strong>{{ item.aeo_score }}</strong></span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="feed-more">
+      <button type="button" class="btn btn-outline" onclick="openLookupModal()">진단내용 조회</button>
+    </div>
+    {% else %}
+    <p class="empty-feed">아직 진단 이력이 없습니다. 가장 먼저 진단을 신청해보세요!</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">ONSITE GEO · OFFSITE GEO</span>
+      <h2>AI 노출은 '이해'와 '신뢰'가 함께 만들어냅니다</h2>
+      <p class="section-sub">
+        홈페이지를 AI가 읽을 수 있게 만드는 것만으로는 충분하지 않습니다. AI가 우리 기업의 정보를<br>
+        정확하게 이해하는 환경과 외부에서 우리 브랜드를 신뢰할 수 있는 근거가 함께 구축되어야 합니다.
+      </p>
+    </div>
+    <div class="two-col">
+      <div class="info-card">
+        <h3>온사이트 GEO · 사이트 이해도</h3>
+        <p class="info-lead">AI가 우리 회사를 정확하게 이해할 수 있는가</p>
+        <ul>
+          <li>AI와 검색엔진이 주요 콘텐츠에 접근할 수 있는가</li>
+          <li>회사·서비스·제품에 대한 정보가 명확하게 작성되어 있는가</li>
+          <li>구조화 데이터와 메타정보가 적절하게 구성되어 있는가</li>
+          <li>페이지별 주제와 정보의 관계를 AI가 이해하기 쉬운가</li>
+          <li>중복되거나 서로 충돌하는 정보가 없는가</li>
+          <li>사이트 구조와 내부 링크가 체계적으로 연결되어 있는가</li>
+          <li>모바일·속도·보안 등 기본적인 기술 품질이 확보되어 있는가</li>
+        </ul>
+        <p class="info-foot">사이트 내부의 정보 구조와 기술 환경은 직접 개선하고 관리할 수 있습니다.</p>
+      </div>
+      <div class="info-card">
+        <h3>오프사이트 GEO · 브랜드 신뢰도</h3>
+        <p class="info-lead">외부에서 우리 브랜드의 신뢰 근거를 찾을 수 있는가</p>
+        <ul>
+          <li>언론·전문매체에서 회사나 서비스가 언급되고 있는가</li>
+          <li>블로그·SNS·콘텐츠에서 브랜드 정보가 지속적으로 노출되는가</li>
+          <li>다른 신뢰도 높은 사이트에서 우리 회사를 인용하거나 연결하는가</li>
+          <li>네이버·구글 등 주요 플랫폼의 기업 정보가 일관되어 있는가</li>
+          <li>고객 후기·평가·사례 등 실제 경험 데이터가 충분한가</li>
+          <li>커뮤니티와 업계에서 브랜드가 자연스럽게 언급되고 있는가</li>
+          <li>회사명·서비스명·대표 정보가 여러 채널에서 동일하게 관리되고 있는가</li>
+        </ul>
+        <p class="info-foot">외부의 신뢰 신호는 단기간에 만들기 어렵기 때문에 지속적인 콘텐츠와 브랜드 관리가 중요합니다.</p>
+      </div>
+    </div>
+    <div class="geo-summary">
+      <h3>AI가 선택하는 브랜드는 두 영역이 연결되어 있습니다</h3>
+      <p>
+        사이트 안에서는 정확하게 이해되고, 사이트 밖에서는 신뢰할 만한 브랜드로 확인되어야 합니다.
+        온사이트 GEO가 "우리가 누구인지 AI에게 설명하는 작업"이라면, 오프사이트 GEO는
+        "그 설명이 사실인지 외부의 정보를 통해 증명하는 작업"입니다. 쓰리웨이는 사이트 구조부터
+        외부 브랜드 신호까지 분석하여 AI가 더 쉽게 이해하고 인용할 수 있는 디지털 환경을 구축합니다.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">THREEWAY PROCESS</span>
+      <h2>진단부터 개선까지, 4단계로 진행됩니다</h2>
+      <p class="section-sub">홈페이지를 고치는 것만으로는 부족합니다. AI가 우리를 어떻게 읽고, 남이 우리를 어떻게 말하는지 함께 봅니다.</p>
+    </div>
+    <div class="process-grid">
+      <div class="process-col">
+        <div class="process-num">01</div>
+        <h3>GEO 통합 진단</h3>
+        <p>사이트 내부 구조부터 외부 브랜드 신호까지 분석하여 AI가 우리 브랜드를 어떻게 이해하고 있는지 진단합니다.</p>
+      </div>
+      <div class="process-col">
+        <div class="process-num">02</div>
+        <h3>문제 분석·전략 수립</h3>
+        <p>진단 결과를 항목별 점수로 분석하고 경쟁사와 비교하여 우선적으로 개선해야 할 영역을 제시합니다.</p>
+      </div>
+      <div class="process-col">
+        <div class="process-num">03</div>
+        <h3>GEO 최적화 실행</h3>
+        <p>콘텐츠·구조·기술 요소를 개선하고 외부의 브랜드 신뢰 신호를 강화하여 AI 노출 환경을 최적화합니다.</p>
+      </div>
+      <div class="process-col">
+        <div class="process-num">04</div>
+        <h3>성과 검증·지속 관리</h3>
+        <p>개선 전후의 GEO 점수와 AI 노출 변화를 비교하고 추가 개선 과제를 지속적으로 관리합니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section faq-section" id="faq">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">FAQ</span>
+      <h2>자주 묻는 질문</h2>
+    </div>
+    <div class="faq-list">
+      {% for f in faqs %}
+      <details>
+        <summary>
+          <span class="faq-q">Q</span>
+          <span class="faq-summary-text">{{ f.question }}</span>
+          <span class="faq-toggle">+</span>
+        </summary>
+        <p>{{ f.answer }}</p>
+      </details>
+      {% else %}
+      <p class="faq-empty">등록된 FAQ가 없습니다.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section cta-section">
+  <div class="wrap cta-inner">
+    <h2>광고비 쓰기 전에, AI부터 설득하세요.</h2>
+    <p>지금 ChatGPT에 업종 키워드를 입력해보세요. 경쟁사 이름만 나온다면, 그 고객은 이미 경쟁사로 갑니다.</p>
+    <a href="#cta" class="btn btn-primary btn-lg" onclick="document.querySelector('.diagnose-form input[name=url]').focus()">지금 바로 무료 진단하기</a>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.db
+data/
+README.md
+외부공개_가이드.md
+plesk_설치가이드.md
+시놀로지_나스_설치가이드.md
+plesk_docker_설치가이드.md
+docker-compose.yml
+docker-compose.proxmox.yml
+Dockerfile
+.git/

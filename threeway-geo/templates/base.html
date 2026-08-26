@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}AI 검색 노출 무료 진단 | 쓰리웨이{% endblock %}</title>
+<meta name="description" content="{% block description %}내 홈페이지가 ChatGPT·클로드·제미나이 답변에 나오는지 30초 안에 무료로 진단합니다. 주식회사 쓰리웨이의 AI 검색 최적화(GEO) 진단 서비스.{% endblock %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a href="{{ url_for('index') }}" class="brand">
+      <img class="brand-mark-img" src="{{ url_for('static', filename='img/threeway-logo-mark.png') }}" alt="쓰리웨이 로고">
+      <span class="brand-text">쓰리웨이 <em>AI 진단</em></span>
+    </a>
+    <nav class="topnav">
+      <a href="{{ url_for('index') }}#how">서비스 방식</a>
+      <a href="{{ url_for('index') }}#faq">FAQ</a>
+      <a href="javascript:void(0)" onclick="openLookupModal()">진단내용 조회</a>
+      <a href="{{ url_for('index') }}#cta" class="btn btn-primary btn-sm">무료 진단</a>
+    </nav>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-wrap">
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<main>
+{% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <div class="brand brand-footer"><img class="brand-mark-img" src="{{ url_for('static', filename='img/threeway-logo-mark.png') }}" alt="쓰리웨이 로고"><span class="brand-text">쓰리웨이</span></div>
+      <p class="footer-desc">
+        (주)쓰리웨이 · 홈페이지 제작 &amp; AI 검색 최적화(GEO·AEO·SEO) 전문<br>
+        가산 서울특별시 금천구 벚꽃로 298 대륭포스트타워7차 701호<br>
+        강남 서울특별시 서초구 강남대로51길 10, 1동 9층
+      </p>
+    </div>
+    <div class="footer-links">
+      <a href="{{ url_for('index') }}#how">서비스 방식</a>
+      <a href="{{ url_for('index') }}#faq">FAQ</a>
+      <a href="{{ url_for('feed_all') }}">전체 진단 목록</a>
+    </div>
+    <div class="footer-links">
+      <a href="tel:02-517-5860">02-517-5860</a>
+      <a href="mailto:ckyoo@web2002.co.kr">이메일 문의</a>
+    </div>
+  </div>
+  <p class="footer-copyright">© 2026 (주)쓰리웨이. All rights reserved.</p>
+</footer>
+
+<div id="lookupModal" class="modal-overlay">
+  <div class="modal-box">
+    <button type="button" class="modal-close" onclick="closeLookupModal()" aria-label="닫기">×</button>
+    <h3>진단내용 조회</h3>
+    <p class="modal-sub">진단 신청 시 입력하신 사이트 주소·회사명·이메일이 모두 일치해야 조회됩니다.</p>
+    <form action="{{ url_for('lookup') }}" method="post">
+      <div class="url-field">
+        <span class="url-prefix">https://</span>
+        <input type="text" name="url" placeholder="사이트 주소 (필수)" required autocomplete="off">
+      </div>
+      <input class="modal-field" type="text" name="company_name" placeholder="회사명 (필수)" required autocomplete="organization">
+      <input class="modal-field" type="email" name="email" placeholder="이메일 주소 (필수)" required autocomplete="email">
+      <button type="submit" class="btn btn-primary btn-block">조회하기</button>
+    </form>
+  </div>
+</div>
+
+<script>
+function openLookupModal() {
+  document.getElementById('lookupModal').classList.add('is-open');
+}
+function closeLookupModal() {
+  document.getElementById('lookupModal').classList.remove('is-open');
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closeLookupModal();
+});
+document.getElementById('lookupModal').addEventListener('click', function (e) {
+  if (e.target === this) closeLookupModal();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block title %}관리자 | 쓰리웨이 AI 진단{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-body">
+
+{% if session.get('admin_id') %}
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a href="{{ url_for('admin_dashboard') }}" class="brand">
+      <img class="brand-mark-img" src="{{ url_for('static', filename='img/threeway-logo-mark.png') }}" alt="쓰리웨이 로고">
+      <span class="brand-text">쓰리웨이 <em>관리자</em></span>
+    </a>
+    <nav class="topnav">
+      <a href="{{ url_for('admin_dashboard') }}">진단 목록</a>
+      <a href="{{ url_for('admin_faqs') }}">FAQ 관리</a>
+      <a href="{{ url_for('admin_admins') }}">관리자 관리</a>
+      <a href="{{ url_for('admin_change_password') }}">비밀번호 변경</a>
+      <span class="admin-whoami">{{ session.get('admin_username') }}님</span>
+      <a href="{{ url_for('admin_logout') }}" class="btn btn-outline btn-sm">로그아웃</a>
+    </nav>
+  </div>
+</header>
+{% endif %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-wrap">
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<main>
+{% block content %}{% endblock %}
+</main>
+
+</body>
+</html>
